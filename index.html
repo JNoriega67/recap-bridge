@@ -2,19 +2,49 @@
 <html>
 <head>
 <meta charset="utf-8">
-<title>Creating task…</title>
-<style>body{font-family:-apple-system,sans-serif;text-align:center;margin-top:4em;color:#444}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create task?</title>
+<style>
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;text-align:center;margin-top:4em;color:#444;padding:0 1em}
+.card{max-width:480px;margin:0 auto;border:1px solid #ddd;border-radius:8px;padding:1.5em}
+h1{font-size:1.1em;font-weight:600}
+.task{background:#f6f6f6;border-radius:6px;padding:0.8em;margin:1em 0;font-size:0.95em;word-wrap:break-word}
+button{font-size:1em;padding:0.7em 1.4em;border-radius:6px;border:none;cursor:pointer;margin:0.3em}
+.create{background:#2f6fed;color:#fff}
+.skip{background:#e8e8e8;color:#333}
+.status{margin-top:1em;font-size:0.9em;color:#666}
+</style>
 </head>
 <body>
-<p>Creating task in Notion…</p>
+<div class="card">
+<h1>Add this task to Notion?</h1>
+<div class="task" id="task-title"></div>
+<button class="create" id="create-btn">Create task</button>
+<button class="skip" id="skip-btn">Don't create, open Notion</button>
+<p class="status" id="status"></p>
+</div>
 <script>
 const params = new URLSearchParams(window.location.search);
 const title = params.get('title') || '';
 const notionUrl = 'https://www.notion.so/5fe220d2754d83daa91c8180dff4d0b7';
 const hookUrl = 'https://hooks.zapier.com/hooks/catch/16119301/ujf1lz4/?title=' + encodeURIComponent(title);
-fetch(hookUrl, { method: 'GET', mode: 'no-cors' })
-  .finally(() => { window.location.replace(notionUrl); });
-setTimeout(() => { window.location.replace(notionUrl); }, 2500);
+
+document.getElementById('task-title').textContent = title || '(no task title provided)';
+
+if (!title) {
+  window.location.replace(notionUrl);
+}
+
+document.getElementById('create-btn').addEventListener('click', () => {
+  document.getElementById('status').textContent = 'Creating task in Notion...';
+  fetch(hookUrl, { method: 'GET', mode: 'no-cors' })
+    .finally(() => { window.location.replace(notionUrl); });
+  setTimeout(() => { window.location.replace(notionUrl); }, 2500);
+});
+
+document.getElementById('skip-btn').addEventListener('click', () => {
+  window.location.replace(notionUrl);
+});
 </script>
 </body>
 </html>
